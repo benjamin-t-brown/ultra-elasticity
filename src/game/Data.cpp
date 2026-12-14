@@ -20,6 +20,9 @@ std::string loadTextFile(const std::string& path) {
 
 std::string loadLevelsText() {
   const std::vector<std::string> candidatePaths = {
+#ifdef __vita__
+      "app0:assets/levels.txt",
+#endif
       "assets/levels.txt",
   };
   for (const auto& path : candidatePaths) {

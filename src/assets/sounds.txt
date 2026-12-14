@@ -38,4 +38,4 @@ Sound,hiscore_score,assets/hiscore_score.wav
 Sound,ball_metalify,assets/ball_metalify.wav
 Sound,juggle_bonus,assets/juggle_bonus.wav
 Sound,restore_paddle,assets/restore_paddle.wav
-Music,menu,assets/menu.wav
+Music,menu,assets/menu.ogg

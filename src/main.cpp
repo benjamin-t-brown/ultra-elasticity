@@ -6,6 +6,11 @@
 #include "lib/sdl2w/Init.h"
 #include "lib/sdl2w/L10n.h"
 #include "lib/sdl2w/Logger.h"
+#include <exception>
+#ifdef __vita__
+#include <SDL2/SDL_image.h>
+#include <psp2/io/stat.h>
+#endif
 
 void runProgram(int argc, char** argv) {
   const int w = 640;
@@ -52,12 +57,25 @@ void runProgram(int argc, char** argv) {
     game.handleKeyRelease(std::string(key));
   });
 
+#ifdef __vita__
+  SDL_Texture* bezelTex = nullptr;
+#endif
+
   auto _initializeLoop = [&]() {
     sdl2w::renderSplash(window);
     return true;
   };
 
-  auto _onInitialized = [&]() { game.start(); };
+  auto _onInitialized = [&]() {
+#ifdef __vita__
+    bezelTex = IMG_LoadTexture(window.getDraw().getSdlRenderer(),
+                               "app0:assets/vita_bezel.png");
+    if (bezelTex) {
+      window.getDraw().setBezelTexture(bezelTex);
+    }
+#endif
+    game.start();
+  };
 
   auto _mainLoop = [&]() {
     d.setBackgroundColor({10, 10, 10});
@@ -75,15 +93,33 @@ void runProgram(int argc, char** argv) {
 
   window.setInitTimeMax(500); // show splash screen for at least 0.5 seconds
   window.startRenderLoop(_initializeLoop, _onInitialized, _mainLoop);
+
+#ifdef __vita__
+  if (bezelTex) {
+    window.getDraw().setBezelTexture(nullptr);
+    SDL_DestroyTexture(bezelTex);
+  }
+#endif
 }
 
 int main(int argc, char** argv) {
+#ifdef __vita__
+  sceIoMkdir("ux0:data/ULTRAELASTICITY", 0777);
+  sdl2w::Logger::setLogToFile(true, "ux0:data/ULTRAELASTICITY/output.log");
+#endif
   LOG(INFO) << "Start program" << LOG_ENDL;
-  sdl2w::Window::init();
-  srand(time(NULL));
+  try {
+    sdl2w::Window::init();
+    srand(time(NULL));
 
-  runProgram(argc, argv);
+    runProgram(argc, argv);
 
-  sdl2w::Window::unInit();
+    sdl2w::Window::unInit();
+  } catch (const std::exception& e) {
+    LOG(ERROR) << "Fatal exception: " << e.what() << LOG_ENDL;
+  } catch (...) {
+    LOG(ERROR) << "Fatal unknown exception" << LOG_ENDL;
+  }
   LOG(INFO) << "End program" << LOG_ENDL;
+  return 0;
 }

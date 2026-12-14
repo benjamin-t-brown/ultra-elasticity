@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 env:
-  EM_VERSION: 4.0.8
+  EM_VERSION: 5.0.3
   EM_CACHE_FOLDER: emsdk-cache
 
 jobs:
@@ -34,10 +34,12 @@ jobs:
           actions-cache-folder: ${{ env.EM_CACHE_FOLDER }}
 
       - name: Build web artifact
-        run: npm run build
+        run: |
+          chmod +x ./scripts/ci-build.sh
+          ./scripts/ci-build.sh
 
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
+          publish_dir: ./web

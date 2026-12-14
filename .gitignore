@@ -24,3 +24,6 @@ node_modules/
 *.log
 TESTUI*
 *.zst
+
+# CMake out-of-source builds
+build/
